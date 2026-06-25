@@ -1,0 +1,102 @@
+import csv
+import os
+from statistics import mean
+
+
+class GradeAnalyzer:
+    def __init__(self):
+        self.grades = []
+        self.filename = "grades.csv"
+
+    def load_data(self):
+        """Загружает оценки из CSV-файла"""
+        if not os.path.exists(self.filename):
+            print(f"ОШИБКА: Файл '{self.filename}' не найден!")
+            print("Создайте файл с колонкой 'оценка'")
+            return False
+
+        try:
+            with open(self.filename, 'r', encoding='utf-8') as file:
+                reader = csv.DictReader(file)
+                for row in reader:
+                    self.grades.append(int(row['оценка']))
+            return True
+        except Exception as e:
+            print(f"Ошибка при чтении файла: {e}")
+            return False
+
+    def calculate_stats(self):
+        """Вычисляет статистические показатели"""
+        total = len(self.grades)
+        if total == 0:
+            return None
+
+        count_5 = sum(1 for g in self.grades if g == 5)
+        count_4 = sum(1 for g in self.grades if g == 4)
+        count_3 = sum(1 for g in self.grades if g == 3)
+        count_2 = sum(1 for g in self.grades if g == 2)
+
+        avg = mean(self.grades)
+        success = sum(1 for g in self.grades if g >= 3) / total * 100
+        quality = sum(1 for g in self.grades if g >= 4) / total * 100
+
+        return {
+            'total': total,
+            '5': count_5,
+            '4': count_4,
+            '3': count_3,
+            '2': count_2,
+            'avg': round(avg, 2),
+            'success': round(success, 2),
+            'quality': round(quality, 2)
+        }
+
+    def display_results(self, stats):
+        """Выводит результаты и диаграмму"""
+        print("\n" + "=" * 50)
+        print("АНАЛИЗ УСПЕВАЕМОСТИ")
+        print("=" * 50)
+        print(f"Всего оценок: {stats['total']}")
+        print(f"Оценок '5': {stats['5']}")
+        print(f"Оценок '4': {stats['4']}")
+        print(f"Оценок '3': {stats['3']}")
+        print(f"Оценок '2': {stats['2']}")
+        print("-" * 50)
+        print(f"Средний балл: {stats['avg']}")
+        print(f"Успеваемость: {stats['success']}%")
+        print(f"Качество знаний: {stats['quality']}%")
+        print("=" * 50)
+        print("РАСПРЕДЕЛЕНИЕ ОЦЕНОК:")
+
+
+        max_count = max(stats['5'], stats['4'], stats['3'], stats['2'])
+        for grade in [5, 4, 3, 2]:
+            count = stats[str(grade)]
+            if max_count > 0:
+
+                bar = '*' * count
+            else:
+                bar = ''
+            print(f"{grade}: {bar} ({count})")
+
+        print("=" * 50 + "\n")
+
+
+def main():
+    analyzer = GradeAnalyzer()
+
+    if not analyzer.load_data():
+        input("\nНажмите Enter для выхода...")
+        return
+
+    stats = analyzer.calculate_stats()
+    if stats:
+        analyzer.display_results(stats)
+    else:
+        print("Нет данных для анализа")
+
+    input("Программа завершена. Нажмите Enter для выхода...")
+
+
+if __name__ == "__main__":
+    main()
